@@ -1,0 +1,42 @@
+# 早安播报视频生成参数
+video:
+  width: 1080
+  height: 1920
+  duration_sec: 30        # 目标成片时长
+  fps: 30
+  bitrate: "4M"
+
+content:
+  style: "温暖治愈，金句式，避免说教"
+  length_chars: 40        # 文案字数（影响 TTS 时长）
+  language: "zh-CN"
+
+tts:
+  voice: "zh-CN-XiaoxiaoNeural"
+  rate: "+0%"             # 语速 -50%~+100%
+  volume: "+0%"
+
+images:
+  count: 4                # 拉几张图
+  query_keywords:         # 默认主题（content.py 会动态补关键词）
+    - "sunrise"
+    - "morning"
+    - "nature"
+  orientation: "portrait"
+
+subtitle:
+  font: "assets/fonts/SourceHanSansSC-Bold.otf"
+  size: 64
+  color: "&HFFFFFFFF"     # 白色（ASS 颜色格式 BGR + alpha）
+  outline_color: "&H80000000"
+  outline: 2
+  margin_v: 200           # 距底边
+
+audio:
+  tts_volume: 1.0
+  bgm_volume: 0.3         # BGM 音量比例（避免盖人声）
+
+paths:
+  cache_dir: "cache"
+  output_dir: "output"
+  music_dir: "assets/music"
