@@ -4,7 +4,11 @@ version = "0.1.0"
 description = "每日早安播报短视频自动化生成工作流"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "anthropic>=0.105.2",
+    "python-dotenv>=1.2.2",
+    "pyyaml>=6.0.3",
+]
 
 [build-system]
 requires = ["hatchling"]
