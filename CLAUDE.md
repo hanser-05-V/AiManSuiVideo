@@ -18,17 +18,17 @@ Pexels 图库  →  Ken Burns 动态图    ├→ FFmpeg → 1080×1920 mp4 → 
 
 ---
 
-## 当前进度（最近更新：2026-06-03）
+## 当前进度（最近更新：2026-06-05）
 
 | 里程碑 | 状态 | 备注 |
 |---|---|---|
 | **M0 项目骨架** | ✅ 完成 | commit `64b536b`，已 push 到 GitHub |
-| **M1 文案生成**（`src/content.py`）| ⏭️ 下次开工 | 调 Claude API 生成早安金句 |
-| M2 TTS（`src/tts.py`）| ⏳ | edge-tts → mp3+SRT |
-| M3 图库（`src/images.py`）| ⏳ | Pexels API 拉竖屏图 |
-| M4 BGM（`src/music.py`）| ⏳ | 本地 `assets/music/` 库选曲 |
-| M5 视频合成（`src/video.py`）| ⏳ | FFmpeg 拼接 |
-| M6 端到端（`src/pipeline.py`）| ⏳ | 一键出片 |
+| **M1 文案生成**（`src/content.py`）| ✅ 完成 | DeepSeek API 直连，已有 .env key |
+| **M2 TTS**（`src/tts.py`）| ✅ 完成 | edge-tts → mp3+SRT，句子级字幕 |
+| **M3 图库**（`src/images.py`）| ✅ 完成 | Pexels API 竖屏图缓存 |
+| **M4 BGM**（`src/music.py`）| ✅ 完成 | 本地随机选曲，库空时返回 None |
+| **M5 视频合成**（`src/video.py`）| ✅ 完成 | Ken Burns + 字幕烧录 + 混音，已验证出片 |
+| **M6 端到端**（`src/pipeline.py`）| ⏭️ 下次开工 | 一键串起 M1→M5 |
 | M7 抖音上传 | 🚫 推迟 | 第一阶段手动上传 |
 
 ### 完整计划文件
@@ -37,15 +37,17 @@ Pexels 图库  →  Ken Burns 动态图    ├→ FFmpeg → 1080×1920 mp4 → 
 
 ---
 
-## 下次开工第一步（M1）
+## 下次开工第一步（M6）
 
-1. 按规则 **C4 安装依赖必须先问**，向用户确认装 `anthropic` SDK
-2. 同意后：`uv add anthropic`
-3. 写 `src/content.py`：
-   - 读 `config.yaml` 的 `content.style` / `content.length_chars`
-   - 调 Claude API（走 `ANTHROPIC_BASE_URL=http://127.0.0.1:15721`）
-   - 输出 `{"text": "...", "keywords": ["sunrise","hope",...]}` 给下游 `images.py` 用
-4. 验收：`uv run python -m src.content` 打印一段中文早安金句 + 3-5 个关键词
+`pipeline.py` 已预留 `main()` 入口。M6 要把 M1–M5 串起来：
+
+1. `content.generate()` → 文案 + 关键词
+2. `tts.generate(text)` → mp3 + SRT
+3. `images.fetch(keywords)` → 图片列表
+4. `music.pick_one()` → BGM 路径（可选）
+5. `video.compose(images, mp3, srt, bgm)` → 成片
+
+验证：`uv run python -m src.pipeline` 生成 `output/YYYY-MM-DD_morning.mp4`。
 
 ---
 
@@ -55,7 +57,7 @@ Pexels 图库  →  Ken Burns 动态图    ├→ FFmpeg → 1080×1920 mp4 → 
 |---|---|
 | 包管理 | **uv** 0.11.17 |
 | Python | 3.12.13（已锁） |
-| 文案 | Anthropic **Claude API**（`anthropic` SDK，本地代理 `http://127.0.0.1:15721`）|
+| 文案 | **DeepSeek API**（`deepseek-chat`，httpx 直连，`.env` 管 key）|
 | TTS | **edge-tts**（免费，`zh-CN-XiaoxiaoNeural`）|
 | 图库 | **Pexels API** |
 | BGM | 本地 `assets/music/` 库（gitignored） |
@@ -98,10 +100,10 @@ Pexels 图库  →  Ken Burns 动态图    ├→ FFmpeg → 1080×1920 mp4 → 
 | Python | 3.12.13（uv 管） ✓ |
 | Git | 已 init，远程 `origin` 已接 ✓ |
 | Git 代理 | `http.proxy=https.proxy=http://127.0.0.1:7890`，`http.sslBackend=schannel` ✓ |
-| Claude API 代理 | `ANTHROPIC_BASE_URL=http://127.0.0.1:15721` ✓ |
-| Pexels API key | ❌ 未注册（M3 之前需要：https://www.pexels.com/api/） |
-| 中文字体 | ❌ `assets/fonts/` 空，M5 之前需放思源黑体 |
-| BGM | ❌ `assets/music/` 空，M4 之前需放 5-10 首治愈系 |
+| DeepSeek API key | ✅ 已配置 `.env` |
+| Pexels API key | ✅ 已配置 `.env` |
+| 中文字体 | ⚠️ 回退到系统 simhei.ttf，`assets/fonts/` 仍空 |
+| BGM | ❌ `assets/music/` 空，需放 5-10 首治愈系 |
 
 ---
 
